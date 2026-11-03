@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-dev
+dist-preview
+.DS_Store
+*.local
+.vite
+node_modules/.tmp
+icon-master.png
+public/icon-master.png
+*.zip
+!release/*.zip
