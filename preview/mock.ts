@@ -2,7 +2,8 @@ import { emptyState } from '../src/shared/storage'
 import { elapsedMs } from '../src/shared/timer'
 import { STORAGE_KEY, type AppState, type ClientMessage, type ServerMessage, type TabDto } from '../src/shared/types'
 
-const KEY = 'tempo-isolated-preview-v1'
+const documentationMode = new URLSearchParams(location.search).has('tour')
+const KEY = documentationMode ? 'tempo-documentation-demo-v1' : 'tempo-isolated-preview-v1'
 function seed(): AppState {
   const state = emptyState()
   const today = new Date()
@@ -24,6 +25,12 @@ function seed(): AppState {
   add(-1, '跨午夜学习', 23, 40, 40)
   state.todos = [{ id: 'demo-todo', text: '整理本周学习笔记', done: false, createdAt: Date.now() }]
   state.shortcuts = [{ id: 'demo-link', title: '阅读清单（示例）', url: 'https://example.com' }]
+  if (documentationMode) {
+    const names: Record<string, string> = { '读书': 'Read a chapter', '产品设计': 'Website redesign', '晚间学习': 'Learn TypeScript', '跨午夜学习': 'Reading notes', '': 'Quick check-in' }
+    state.sessions = state.sessions.map((session) => ({ ...session, title: names[session.title] ?? session.title }))
+    state.todos = ['Draft the project outline', 'Review meeting notes', 'Book a dentist appointment'].map((text, i) => ({ id: `doc-todo-${i}`, text, done: false, createdAt: Date.now() }))
+    state.shortcuts = [{ id: 'doc-link-1', title: 'Design reference', url: 'https://example.com/design' }, { id: 'doc-link-2', title: 'Weekend reading', url: 'https://example.org/reading' }]
+  }
   return state
 }
 type Listener = (...args: any[]) => void
@@ -50,6 +57,7 @@ window.addEventListener('storage', (e) => {
   if (e.key === KEY && e.newValue) changes.emit({ [STORAGE_KEY]: { newValue: JSON.parse(e.newValue) } }, 'local')
 })
 let tabs: TabDto[] = [{ id: 1, title: '阅读资料 · 示例标签页', url: 'https://example.com/reading', active: true, browserPinned: false, windowId: 1, index: 0 }, { id: 2, title: '设计参考 · 示例标签页', url: 'https://example.org/design', active: false, browserPinned: false, windowId: 1, index: 1 }]
+if (documentationMode) tabs = ['Project brief', 'TypeScript handbook', 'Design inspiration', 'Reading list'].map((title, i) => ({ id: i + 1, title, url: `https://example.com/page-${i}`, active: i === 0, browserPinned: false, windowId: 1, index: i }))
 let pinnedKeys: string[] = []
 const tabState = (): ServerMessage => ({ type: 'TABS', tabs, pinnedKeys, titlesReadable: true })
 function handle(message: ClientMessage): ServerMessage {

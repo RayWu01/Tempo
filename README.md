@@ -2,6 +2,10 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
+**[Download Tempo 0.7.0 for Chrome (.zip)](https://github.com/RayWu01/Tempo/raw/refs/heads/main/release/tempo-chrome-extension-0.7.0.zip)** · [Installation steps](#install)
+
+Ready to use; no build tools needed. Extract the ZIP, then load its folder in Chrome Developer mode. GitHub downloads do not install automatically.
+
 **Open a new tab. Remember what you were doing.**
 
 You open your browser to look something up. An article catches your eye, and a link in that article looks worth reading too. Then a message arrives, and you switch to something else.
@@ -13,6 +17,29 @@ If you have ADHD, or often find your attention pulled between messages, websites
 Tempo gives you a simple place to return to.
 
 It turns your Chrome new tab page into a quiet workspace. Each time you open it, you can see your todos, your current task, and the time you have recorded today.
+
+## Interface tour
+
+Real screenshots of the running interface with fictional demo data. Numbered outlines are documentation annotations.
+
+![Tempo home with five numbered regions](docs/images/tempo-overview.jpg)
+
+| No. | Area | What it does |
+| --- | --- | --- |
+| 1 | Timer | Name your current task, start timing, and end to save a session. |
+| 2 | Todo | Capture things to do; start timing directly from a todo. |
+| 3 | Later | Keep links you want to revisit. |
+| 4 | Tabs | Find, switch between, and organize open tabs. |
+| 5 | Today | See task colors and durations, expand task totals for individual sessions, or open History. |
+
+![Tempo history with month navigation, totals, calendar, and expanded daily records](docs/images/tempo-history.jpg)
+
+| No. | Area | What it does |
+| --- | --- | --- |
+| 1 | Month navigation | Browse earlier months or return to today. |
+| 2 | Monthly summary | See total recorded time, recorded days, and average time per recorded day. |
+| 3 | Calendar | Compare daily recorded time by shade; select a date to view its records. |
+| 4 | Day details | See a task-colored timeline and task totals. Expand a task, then choose Edit to change a session or delete it. |
 
 ## Keep your current task in view
 
