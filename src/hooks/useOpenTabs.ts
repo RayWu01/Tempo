@@ -46,13 +46,11 @@ export function useOpenTabs() {
   const [tabs, setTabs] = useState<OpenTab[]>([])
   const [pinnedKeys, setPinnedKeys] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
-  const [titlesReadable, setTitlesReadable] = useState(true)
 
   const applyTabsMessage = useCallback((message: ServerMessage) => {
     if (message.type === 'TABS') {
       setTabs(message.tabs.map(toOpenTab))
       setPinnedKeys(message.pinnedKeys)
-      setTitlesReadable(message.titlesReadable)
       setError(null)
     } else if (message.type === 'ERROR') {
       setError(friendlyTabError(message.message))
@@ -155,21 +153,6 @@ export function useOpenTabs() {
     applyTabsMessage(response)
   }, [applyTabsMessage])
 
-  const requestTitleAccess = useCallback(async () => {
-    try {
-      const granted = await chrome.permissions.request({ origins: ['<all_urls>'] })
-      if (!granted) {
-        setError('Permission needed to show page titles')
-        return false
-      }
-      await refresh()
-      return true
-    } catch (err) {
-      setError(friendlyTabError(err instanceof Error ? err.message : 'Permission request failed'))
-      return false
-    }
-  }, [refresh])
-
   const isPinned = useCallback(
     (tab: OpenTab) => pinnedKeys.includes(tabPinKey(tab)),
     [pinnedKeys],
@@ -179,7 +162,6 @@ export function useOpenTabs() {
     tabs,
     pinnedKeys,
     error,
-    titlesReadable,
     refresh,
     activate,
     close,
@@ -187,6 +169,5 @@ export function useOpenTabs() {
     pinToTop,
     unpin,
     isPinned,
-    requestTitleAccess,
   }
 }

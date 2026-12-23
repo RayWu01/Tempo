@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-**[Download Tempo 0.7.0 for Chrome (.zip)](https://github.com/RayWu01/Tempo/raw/refs/heads/main/release/tempo-chrome-extension-0.7.0.zip)** · [Installation steps](#install)
+**[Download Tempo 0.7.1 for Chrome (.zip)](https://github.com/RayWu01/Tempo/raw/refs/heads/main/release/tempo-chrome-extension-0.7.1.zip)** · [Installation steps](#install)
 
 Ready to use; no build tools needed. Extract the ZIP, then load its folder in Chrome Developer mode. GitHub downloads do not install automatically.
 
@@ -94,7 +94,7 @@ Cross-device sync and built-in backup or restore are not currently available. Un
 
 ## Install
 
-1. Download the [Tempo 0.7.0 installation package](https://github.com/RayWu01/Tempo/raw/refs/heads/main/release/tempo-chrome-extension-0.7.0.zip).
+1. Download the [Tempo 0.7.1 installation package](https://github.com/RayWu01/Tempo/raw/refs/heads/main/release/tempo-chrome-extension-0.7.1.zip).
 2. Extract it into a folder you plan to keep.
 3. Enter `chrome://extensions/` in Chrome's address bar.
 4. Turn on **Developer mode** in the upper-right corner.

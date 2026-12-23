@@ -10,10 +10,7 @@ import {
 } from '../shared/tabGroups'
 import { IconClose, IconPin, IconTimer, IconUnpin } from './icons'
 
-function displayTitle(tab: OpenTab, titlesReadable: boolean): string {
-  if (!titlesReadable && (!tab.url || tab.title === 'Untitled tab' || tab.title === '未命名标签')) {
-    return 'Page title needs permission'
-  }
+function displayTitle(tab: OpenTab): string {
   if (
     /^标签\s*\d+$/.test(tab.title) ||
     /^Tab\s*\d+$/i.test(tab.title) ||
@@ -52,14 +49,12 @@ export function SideTools({ collapsed, onToggleCollapse, onFocusTab, onToast }: 
     tabs,
     pinnedKeys,
     error,
-    titlesReadable,
     activate,
     close,
     closeDuplicates,
     pinToTop,
     unpin,
     isPinned,
-    requestTitleAccess,
     refresh,
   } = useOpenTabs()
   const [tabFilter, setTabFilter] = useState('')
@@ -69,7 +64,7 @@ export function SideTools({ collapsed, onToggleCollapse, onFocusTab, onToast }: 
     const q = tabFilter.trim().toLowerCase()
     if (!q) return tabs
     return tabs.filter((t) => {
-      const title = displayTitle(t, titlesReadable).toLowerCase()
+      const title = displayTitle(t).toLowerCase()
       return (
         title.includes(q) ||
         t.title.toLowerCase().includes(q) ||
@@ -77,7 +72,7 @@ export function SideTools({ collapsed, onToggleCollapse, onFocusTab, onToast }: 
         hostLabel(t.url).toLowerCase().includes(q)
       )
     })
-  }, [tabs, tabFilter, titlesReadable])
+  }, [tabs, tabFilter])
 
   const groups = useMemo(
     () => groupTabs(filteredTabs, pinnedKeys),
@@ -142,15 +137,6 @@ export function SideTools({ collapsed, onToggleCollapse, onFocusTab, onToast }: 
           </div>
         )}
 
-        {!titlesReadable && tabs.length > 0 && (
-          <div className="tab-permission">
-            <p>Allow access to show page titles and icons.</p>
-            <button type="button" className="side-btn" onClick={() => void requestTitleAccess()}>
-              Allow & refresh titles
-            </button>
-          </div>
-        )}
-
         <div className="tab-groups">
           {filteredTabs.length === 0 ? (
             <p className="tab-empty">{error ? 'Failed to load' : 'No matching tabs'}</p>
@@ -167,7 +153,7 @@ export function SideTools({ collapsed, onToggleCollapse, onFocusTab, onToast }: 
                   <ul className="tab-list">
                     {visible.map((tab) => {
                       const pinned = isPinned(tab)
-                      const title = displayTitle(tab, titlesReadable)
+                      const title = displayTitle(tab)
                       const isDupe = (dupes.get(tab.url.trim())?.length ?? 0) > 1
                       return (
                         <li

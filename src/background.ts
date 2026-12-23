@@ -10,22 +10,23 @@ import {
 import { elapsedMs } from './shared/timer'
 import { sessionTitleOrUntitled } from './shared/labels'
 import {
-  ALARM_NAME,
   type ActiveTimer,
   type AppState,
   type ClientMessage,
   type ServerMessage,
 } from './shared/types'
 
+chrome.action.onClicked.addListener(() => {
+  void chrome.tabs.create({ url: chrome.runtime.getURL('index.html') })
+})
+
 function tabsPayload(
   result: Awaited<ReturnType<typeof listOpenTabs>>,
 ): Extract<ServerMessage, { type: 'TABS' }> {
-  const titlesReadable = result.tabs.some((t) => Boolean(t.url) || !(t.title.startsWith('未命名') || t.title.startsWith('Untitled')))
   return {
     type: 'TABS',
     tabs: result.tabs,
     pinnedKeys: result.pinnedKeys,
-    titlesReadable,
   }
 }
 
@@ -54,30 +55,8 @@ async function persist(state: AppState): Promise<AppState> {
   return state
 }
 
-async function clearAlarm(): Promise<void> {
-  await chrome.alarms.clear(ALARM_NAME)
-}
-
-async function scheduleAlarm(): Promise<void> {
-  // Free timer only — no countdown alarm
-  await clearAlarm()
-}
-
 function newId(): string {
   return crypto.randomUUID()
-}
-
-async function notifyComplete(title: string): Promise<void> {
-  const state = await loadState()
-  if (!state.settings.notificationsEnabled) return
-  const label = sessionTitleOrUntitled(title)
-  await chrome.notifications.create(`focus-done-${Date.now()}`, {
-    type: 'basic',
-    iconUrl: chrome.runtime.getURL('icon-128.png'),
-    title: 'Focus complete',
-    message: `${label} is done. Take a break, then start the next round when ready.`,
-    priority: 2,
-  })
 }
 
 /**
@@ -113,17 +92,6 @@ async function finalizeActive(state: AppState, endedAt: number): Promise<AppStat
   }
 }
 
-async function completeTimer(): Promise<void> {
-  const state = await loadState()
-  const active = state.active
-  if (!active || active.status === 'idle' || active.status === 'completed') return
-
-  await clearAlarm()
-  const next = await finalizeActive(state, Date.now())
-  await persist(next)
-  await notifyComplete(active.title)
-}
-
 async function handleMessage(message: ClientMessage): Promise<ServerMessage> {
   let state = await loadState()
 
@@ -151,7 +119,6 @@ async function handleMessage(message: ClientMessage): Promise<ServerMessage> {
         completedAt: null,
       }
       state = await persist({ ...state, active })
-      await scheduleAlarm()
       return { type: 'STATE', state }
     }
 
@@ -166,7 +133,6 @@ async function handleMessage(message: ClientMessage): Promise<ServerMessage> {
         accumulatedMs: elapsedMs(active),
         segmentStartedAt: null,
       }
-      await clearAlarm()
       state = await persist({ ...state, active: paused })
       return { type: 'STATE', state }
     }
@@ -182,13 +148,11 @@ async function handleMessage(message: ClientMessage): Promise<ServerMessage> {
         segmentStartedAt: Date.now(),
       }
       state = await persist({ ...state, active: resumed })
-      await scheduleAlarm()
       return { type: 'STATE', state }
     }
 
     case 'STOP': {
       if (!state.active) return { type: 'STATE', state }
-      await clearAlarm()
       state = await persist(await finalizeActive(state, Date.now()))
       return { type: 'STATE', state }
     }
@@ -364,11 +328,5 @@ chrome.runtime.onMessage.addListener((message: ClientMessage, _sender, sendRespo
       sendResponse({ type: 'ERROR', message: text } satisfies ServerMessage)
     })
   return true
-})
-
-chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === ALARM_NAME) {
-    void completeTimer()
-  }
 })
 

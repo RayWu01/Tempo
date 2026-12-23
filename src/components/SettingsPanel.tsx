@@ -28,15 +28,6 @@ export function SettingsPanel({ open, settings, onClose, onChange }: Props) {
         <label className="field check">
           <input
             type="checkbox"
-            checked={settings.notificationsEnabled}
-            onChange={(e) => onChange({ notificationsEnabled: e.target.checked })}
-          />
-          <span>Desktop notifications</span>
-        </label>
-
-        <label className="field check">
-          <input
-            type="checkbox"
             checked={settings.leftSidebarOpen}
             onChange={(e) => onChange({ leftSidebarOpen: e.target.checked })}
           />
