@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-**[下载 Tempo 0.7.0 Chrome 安装包（.zip）](https://github.com/RayWu01/Tempo/raw/refs/heads/main/release/tempo-chrome-extension-0.7.0.zip)** · [查看安装步骤](#安装)
+**[下载 Tempo 0.7.1 Chrome 安装包（.zip）](https://github.com/RayWu01/Tempo/raw/refs/heads/main/release/tempo-chrome-extension-0.7.1.zip)** · [查看安装步骤](#安装)
 
 已打包，无需安装开发工具或自行构建。下载后解压，在 Chrome 开发者模式中加载该文件夹。GitHub 下载不会自动完成安装。
 
@@ -94,7 +94,7 @@ Tempo 用时间轴记录已经结束的任务。同一任务的不同时间段�
 
 ## 安装
 
-1. 下载 [Tempo 0.7.0 安装包](https://github.com/RayWu01/Tempo/raw/refs/heads/main/release/tempo-chrome-extension-0.7.0.zip)。
+1. 下载 [Tempo 0.7.1 安装包](https://github.com/RayWu01/Tempo/raw/refs/heads/main/release/tempo-chrome-extension-0.7.1.zip)。
 2. 解压到一个准备长期保留的文件夹。
 3. 在 Chrome 地址栏输入 `chrome://extensions/`。
 4. 打开右上角的「开发者模式」。

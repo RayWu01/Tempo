@@ -59,7 +59,7 @@ window.addEventListener('storage', (e) => {
 let tabs: TabDto[] = [{ id: 1, title: '阅读资料 · 示例标签页', url: 'https://example.com/reading', active: true, browserPinned: false, windowId: 1, index: 0 }, { id: 2, title: '设计参考 · 示例标签页', url: 'https://example.org/design', active: false, browserPinned: false, windowId: 1, index: 1 }]
 if (documentationMode) tabs = ['Project brief', 'TypeScript handbook', 'Design inspiration', 'Reading list'].map((title, i) => ({ id: i + 1, title, url: `https://example.com/page-${i}`, active: i === 0, browserPinned: false, windowId: 1, index: i }))
 let pinnedKeys: string[] = []
-const tabState = (): ServerMessage => ({ type: 'TABS', tabs, pinnedKeys, titlesReadable: true })
+const tabState = (): ServerMessage => ({ type: 'TABS', tabs, pinnedKeys })
 function handle(message: ClientMessage): ServerMessage {
   const state = read()
   const now = Date.now()

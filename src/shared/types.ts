@@ -3,7 +3,6 @@ export type TimerMode = 'pomodoro' | 'stopwatch'
 export type TimerStatus = 'idle' | 'running' | 'paused' | 'completed'
 
 export interface Settings {
-  notificationsEnabled: boolean
   /** Left todo rail expanded by default */
   leftSidebarOpen: boolean
   /** Right tools rail expanded by default */
@@ -105,13 +104,11 @@ export type TabDto = {
 
 export type ServerMessage =
   | { type: 'STATE'; state: AppState }
-  | { type: 'TABS'; tabs: TabDto[]; pinnedKeys: string[]; titlesReadable: boolean }
+  | { type: 'TABS'; tabs: TabDto[]; pinnedKeys: string[] }
   | { type: 'ERROR'; message: string }
 
 export const STORAGE_KEY = 'focusTimelineState'
-export const ALARM_NAME = 'focus-timer-complete'
 export const DEFAULT_SETTINGS: Settings = {
-  notificationsEnabled: true,
   leftSidebarOpen: true,
   rightSidebarOpen: true,
 }
