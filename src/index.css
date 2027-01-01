@@ -411,6 +411,25 @@ button {
   line-height: 1.4;
 }
 
+.bookmark-loose-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.bookmark-loose-list:not(:last-child) {
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--faint);
+}
+
+.bookmark-loose-list li {
+  min-width: 0;
+}
+
 .bookmark-groups {
   display: flex;
   flex-direction: column;

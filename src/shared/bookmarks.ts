@@ -1,5 +1,5 @@
 /**
- * Pure helpers for turning the browser bookmark tree into left-rail groups.
+ * Pure helpers for turning the browser bookmark tree into left-rail bookmarks.
  * Bookmarks are read live from chrome.bookmarks; nothing here is persisted.
  */
 
@@ -25,6 +25,13 @@ export interface BookmarkGroup {
   items: BookmarkLink[]
   /** Valid, deduplicated URLs in bookmark order for "Open all". */
   openAllUrls: string[]
+}
+
+export interface BookmarkView {
+  /** Loose bookmarks saved directly under a root container, in tree order. */
+  loose: BookmarkLink[]
+  /** Folder groups in tree order. Root containers never become groups. */
+  groups: BookmarkGroup[]
 }
 
 const OPENABLE_PROTOCOLS = new Set(['http:', 'https:'])
@@ -97,17 +104,14 @@ function walkFolder(
   node: BookmarkTreeNodeLike,
   containerName: string,
   parentTrail: string[],
-  isContainer: boolean,
   groups: BookmarkGroup[],
 ): void {
   // Each folder with direct bookmarks becomes one flat group. Folders that only
   // contain subfolders are omitted; empty folders never appear.
-  const name = isContainer
-    ? containerName
-    : cleanTitle(node.title, 'Untitled folder')
-  const trail = isContainer ? [] : [...parentTrail, name]
-  const title = isContainer ? containerName : trail.join(' / ')
-  const path = isContainer ? containerName : [containerName, ...trail].join(' / ')
+  const name = cleanTitle(node.title, 'Untitled folder')
+  const trail = [...parentTrail, name]
+  const title = trail.join(' / ')
+  const path = [containerName, ...trail].join(' / ')
 
   const items = collectLinks(node)
   if (items.length > 0) {
@@ -122,19 +126,38 @@ function walkFolder(
 
   for (const child of node.children ?? []) {
     if (isFolder(child)) {
-      walkFolder(child, containerName, trail, false, groups)
+      walkFolder(child, containerName, trail, groups)
+    }
+  }
+}
+
+function collectContainer(
+  container: BookmarkTreeNodeLike,
+  containerName: string,
+  loose: BookmarkLink[],
+  groups: BookmarkGroup[],
+): void {
+  // Direct bookmarks at the container root are loose: never a group, never a
+  // group header. Folders below the container still become groups.
+  loose.push(...collectLinks(container))
+  for (const child of container.children ?? []) {
+    if (isFolder(child)) {
+      walkFolder(child, containerName, [], groups)
     }
   }
 }
 
 /**
- * Build groups from chrome.bookmarks.getTree() output.
+ * Build loose bookmarks and folder groups from chrome.bookmarks.getTree() output.
  * Order follows the browser bookmark tree: Bookmark Bar, Other Bookmarks,
  * Mobile Bookmarks (when present), then folders/links in their saved order.
+ * Bookmarks saved directly under a root container are returned in `loose` and
+ * are never grouped under the container name.
  */
-export function buildBookmarkGroups(
+export function buildBookmarkView(
   tree: readonly BookmarkTreeNodeLike[],
-): BookmarkGroup[] {
+): BookmarkView {
+  const loose: BookmarkLink[] = []
   const groups: BookmarkGroup[] = []
   for (const root of tree) {
     if (!root) continue
@@ -146,13 +169,20 @@ export function buildBookmarkGroups(
       for (const container of children) {
         if (!container || typeof container.url === 'string') continue
         const containerName = cleanTitle(container.title, 'Bookmarks')
-        walkFolder(container, containerName, [], true, groups)
+        collectContainer(container, containerName, loose, groups)
       }
     } else {
       if (typeof root.url === 'string') continue
       const containerName = cleanTitle(root.title, 'Bookmarks')
-      walkFolder(root, containerName, [], true, groups)
+      collectContainer(root, containerName, loose, groups)
     }
   }
-  return groups
+  return { loose, groups }
+}
+
+/** Folder groups only; loose bookmarks are intentionally excluded. */
+export function buildBookmarkGroups(
+  tree: readonly BookmarkTreeNodeLike[],
+): BookmarkGroup[] {
+  return buildBookmarkView(tree).groups
 }

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  buildBookmarkGroups,
+  buildBookmarkView,
   type BookmarkGroup,
+  type BookmarkLink,
   type BookmarkTreeNodeLike,
 } from '../shared/bookmarks'
 
@@ -16,6 +17,7 @@ function bookmarksApi(): typeof chrome.bookmarks | null {
 
 /** Read live bookmarks from this browser profile; never writes to storage. */
 export function useBookmarks() {
+  const [loose, setLoose] = useState<BookmarkLink[]>([])
   const [groups, setGroups] = useState<BookmarkGroup[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -27,6 +29,7 @@ export function useBookmarks() {
     if (!api) {
       await Promise.resolve()
       if (id !== requestId.current) return
+      setLoose([])
       setGroups([])
       setError(UNAVAILABLE_MESSAGE)
       setLoading(false)
@@ -35,7 +38,9 @@ export function useBookmarks() {
     try {
       const tree = await api.getTree()
       if (id !== requestId.current) return
-      setGroups(buildBookmarkGroups(tree as BookmarkTreeNodeLike[]))
+      const view = buildBookmarkView(tree as BookmarkTreeNodeLike[])
+      setLoose(view.loose)
+      setGroups(view.groups)
       setError(null)
     } catch (err) {
       if (id !== requestId.current) return
@@ -81,5 +86,5 @@ export function useBookmarks() {
     }
   }, [refresh])
 
-  return { groups, loading, error, refresh }
+  return { loose, groups, loading, error, refresh }
 }

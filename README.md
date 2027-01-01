@@ -61,7 +61,7 @@ Write it down now so you can find it when you come back.
 
 ## Bookmarks, grouped from this browser
 
-Below **Later**, **Bookmarks** reads the bookmarks already saved in your current browser and shows them by folder. There is nothing to set up: folders under Bookmarks Bar and Other Bookmarks each become a group, and nested folders appear as `Parent / Child` sub-groups. Empty folders are hidden, and the list refreshes automatically when you add, rename, move, reorder, or remove bookmarks in the browser.
+Below **Later**, **Bookmarks** reads the bookmarks already saved in your current browser and shows them by folder. There is nothing to set up: folders under Bookmarks Bar and Other Bookmarks each become a group, and nested folders appear as `Parent / Child` sub-groups. Empty folders are hidden, and the list refreshes automatically when you add, rename, move, reorder, or remove bookmarks in the browser. Bookmarks not saved inside a folder are listed individually above the groups, the way the browser's own bookmarks bar shows them.
 
 Every folder starts collapsed. Click a folder name (or use the keyboard) to expand or collapse it. Click a bookmark to open it in a new tab, or click **Open all** to open that folder's unique valid links one by one in background tabs without pulling you away from the current page. Long titles are truncated so the sidebar stays tidy.
 

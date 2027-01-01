@@ -4,7 +4,7 @@ export default defineManifest(async () => ({
   manifest_version: 3,
   name: 'Tempo',
   description: 'Local focus timer, task log, bookmark groups, and daily timeline',
-  version: '0.8.0',
+  version: '0.8.1',
   action: {
     default_title: 'Tempo',
   },

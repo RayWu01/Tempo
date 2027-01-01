@@ -19,6 +19,7 @@ function load(file) {
 
 const {
   buildBookmarkGroups,
+  buildBookmarkView,
   dedupeBookmarkUrls,
   normalizeBookmarkUrl,
   bookmarkDisplayTitle,
@@ -27,7 +28,7 @@ const {
 const link = (id, title, url) => ({ id, title, url })
 const folder = (id, title, children = []) => ({ id, title, children })
 
-test('groups bookmarks by folder and preserves browser tree order', () => {
+test('loose bookmarks stay separate and folders group in browser tree order', () => {
   const tree = [
     {
       id: '0',
@@ -48,17 +49,24 @@ test('groups bookmarks by folder and preserves browser tree order', () => {
       ],
     },
   ]
-  const groups = buildBookmarkGroups(tree)
+  const { loose, groups } = buildBookmarkView(tree)
+  // Direct bookmarks under the container root are loose, never a group.
+  assert.deepEqual(
+    loose.map((item) => [item.id, item.title, item.url]),
+    [['12', 'Search', 'https://www.google.com/search?q=tempo']],
+  )
   assert.deepEqual(
     groups.map((g) => [g.title, g.path, g.items.map((i) => i.id)]),
     [
-      ['Bookmarks Bar', 'Bookmarks Bar', ['12']],
       ['Work', 'Bookmarks Bar / Work', ['100', '101']],
       ['Reading', 'Other Bookmarks / Reading', ['200']],
     ],
   )
-  assert.deepEqual(groups[0].openAllUrls, ['https://www.google.com/search?q=tempo'])
+  assert.equal(groups[0].openAllUrls.length, 2)
   assert.equal(groups.some((g) => g.title === 'Empty folder'), false)
+  // Root container names must never appear as a group.
+  assert.equal(groups.some((g) => g.title === 'Bookmarks Bar'), false)
+  assert.equal(groups.some((g) => g.title === 'Other Bookmarks'), false)
   assert.equal(groups.some((g) => g.title === 'Mobile Bookmarks'), false)
 })
 
@@ -85,7 +93,8 @@ test('nested folders flatten into sub-groups carrying the parent path', () => {
       ],
     },
   ]
-  const groups = buildBookmarkGroups(tree)
+  const { loose, groups } = buildBookmarkView(tree)
+  assert.deepEqual(loose, [])
   assert.deepEqual(
     groups.map((g) => [g.title, g.path, g.id]),
     [
@@ -117,12 +126,14 @@ test('filters invalid bookmark links and falls back to host name for blank title
       ],
     },
   ]
-  const groups = buildBookmarkGroups(tree)
-  assert.equal(groups.length, 1)
-  assert.deepEqual(groups[0].items, [
+  const { loose, groups } = buildBookmarkView(tree)
+  // The valid links sit directly under the container, so they are loose.
+  assert.deepEqual(loose, [
     { id: 'd', title: 'Blank title', url: 'https://www.example.com/Path' },
     { id: 'e', title: 'example.org', url: 'https://example.org/no-title' },
   ])
+  // A folder holding only invalid links produces no group at all.
+  assert.deepEqual(groups, [])
   assert.equal(normalizeBookmarkUrl('not a url'), null)
   assert.equal(normalizeBookmarkUrl('https://example.com'), 'https://example.com/')
   assert.equal(bookmarkDisplayTitle('  ', 'https://www.example.com/a'), 'example.com')
@@ -168,16 +179,48 @@ test('open-all URLs dedupe canonical duplicate links while listing every bookmar
   )
 })
 
+test('loose bookmarks from every root container keep tree order and interleave with folders', () => {
+  const tree = [
+    {
+      id: '0',
+      children: [
+        folder('1', 'Bookmarks Bar', [
+          link('a', 'Bar first', 'https://bar.example.com/first'),
+          folder('10', 'Work', [link('w', 'Work link', 'https://work.example.com')]),
+          link('b', 'Bar second', 'https://bar.example.com/second'),
+        ]),
+        folder('2', 'Other Bookmarks', [
+          link('c', 'Other link', 'https://other.example.com'),
+          folder('20', 'Tools', [link('t', 'Tool', 'https://tools.example.com')]),
+        ]),
+        folder('3', 'Mobile Bookmarks', [link('m', 'Mobile link', 'https://mobile.example.com')]),
+      ],
+    },
+  ]
+  const { loose, groups } = buildBookmarkView(tree)
+  // Loose order follows the tree: Bookmarks Bar links, then Other, then Mobile.
+  assert.deepEqual(loose.map((item) => item.id), ['a', 'b', 'c', 'm'])
+  assert.deepEqual(groups.map((g) => [g.title, g.path]), [
+    ['Work', 'Bookmarks Bar / Work'],
+    ['Tools', 'Other Bookmarks / Tools'],
+  ])
+  const groupTitles = groups.map((g) => g.title)
+  for (const containerName of ['Bookmarks Bar', 'Other Bookmarks', 'Mobile Bookmarks']) {
+    assert.equal(groupTitles.includes(containerName), false)
+  }
+})
+
 test('empty or malformed trees return no groups and inputs are not mutated', () => {
-  assert.deepEqual(buildBookmarkGroups([]), [])
-  assert.deepEqual(buildBookmarkGroups([{ id: '0', children: [] }]), [])
-  assert.deepEqual(buildBookmarkGroups([{ id: '0' }]), [])
+  assert.deepEqual(buildBookmarkView([]), { loose: [], groups: [] })
+  assert.deepEqual(buildBookmarkView([{ id: '0', children: [] }]), { loose: [], groups: [] })
+  assert.deepEqual(buildBookmarkView([{ id: '0' }]), { loose: [], groups: [] })
   assert.deepEqual(
-    buildBookmarkGroups([
+    buildBookmarkView([
       { id: '0', children: [{ id: '1', title: 'Bookmarks Bar', children: [{}] }] },
     ]),
-    [],
+    { loose: [], groups: [] },
   )
+  assert.deepEqual(buildBookmarkGroups([]), [])
   const tree = [
     {
       id: '0',
@@ -187,13 +230,14 @@ test('empty or malformed trees return no groups and inputs are not mutated', () 
     },
   ]
   const before = JSON.stringify(tree)
+  buildBookmarkView(tree)
   buildBookmarkGroups(tree)
   assert.equal(JSON.stringify(tree), before)
 })
 
-test('production manifest adds read-only bookmarks permission at version 0.8.0', () => {
+test('production manifest adds read-only bookmarks permission at version 0.8.1', () => {
   const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'package.json'), 'utf8'))
-  assert.equal(pkg.version, '0.8.0')
+  assert.equal(pkg.version, '0.8.1')
   const manifest = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'dist', 'manifest.json'), 'utf8'))
   assert.equal(manifest.version, pkg.version)
   assert.equal(manifest.manifest_version, 3)

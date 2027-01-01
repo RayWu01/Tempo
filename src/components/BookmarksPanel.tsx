@@ -7,7 +7,7 @@ interface Props {
 }
 
 export function BookmarksPanel({ onToast }: Props) {
-  const { groups, loading, error, refresh } = useBookmarks()
+  const { loose, groups, loading, error, refresh } = useBookmarks()
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   const [openingGroupId, setOpeningGroupId] = useState<string | null>(null)
 
@@ -43,6 +43,8 @@ export function BookmarksPanel({ onToast }: Props) {
     onToast?.(`Opened ${opened} bookmark${opened === 1 ? '' : 's'} in background tabs`)
   }
 
+  const isEmpty = loose.length === 0 && groups.length === 0
+
   return (
     <section className="bookmark-panel" aria-label="Bookmarks">
       <header className="bookmark-panel-head">
@@ -58,67 +60,88 @@ export function BookmarksPanel({ onToast }: Props) {
         <p className="side-error">{error}</p>
       ) : loading ? (
         <p className="bookmark-empty">Loading bookmarks…</p>
-      ) : groups.length === 0 ? (
-        <p className="bookmark-empty">No bookmark folders yet</p>
+      ) : isEmpty ? (
+        <p className="bookmark-empty">No bookmarks yet</p>
       ) : (
-        <div className="bookmark-groups">
-          {groups.map((group, index) => {
-            const isOpen = Boolean(expanded[group.id])
-            const listId = `bookmark-list-${index}`
-            const canOpenAll = group.openAllUrls.length > 0
-            return (
-              <div key={group.id} className="bookmark-group">
-                <header className="bookmark-group-head">
+        <>
+          {loose.length > 0 ? (
+            <ul className="bookmark-loose-list" aria-label="Bookmarks not in folders">
+              {loose.map((item) => (
+                <li key={item.id}>
                   <button
                     type="button"
-                    className="bookmark-group-toggle"
-                    aria-expanded={isOpen}
-                    aria-controls={listId}
-                    title={group.path}
-                    onClick={() => toggleGroup(group.id)}
+                    className="bookmark-link"
+                    title={`${item.title}\n${item.url}`}
+                    onClick={() => openOne(item.url)}
                   >
-                    <span className="bookmark-caret" aria-hidden>
-                      {isOpen ? '▾' : '▸'}
-                    </span>
-                    <span className="bookmark-group-name">{group.title}</span>
-                    <span className="side-count">{group.items.length}</span>
+                    {item.title}
                   </button>
-                  <button
-                    type="button"
-                    className="bookmark-open-all"
-                    disabled={!canOpenAll || openingGroupId === group.id}
-                    title={
-                      canOpenAll
-                        ? `Open ${group.openAllUrls.length} link${group.openAllUrls.length === 1 ? '' : 's'} in background tabs`
-                        : 'No openable links in this folder'
-                    }
-                    aria-label={`Open all bookmarks in ${group.title}`}
-                    onClick={() => void openAll(group)}
-                  >
-                    Open all
-                  </button>
-                </header>
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
-                {isOpen ? (
-                  <ul className="bookmark-list" id={listId}>
-                    {group.items.map((item) => (
-                      <li key={item.id}>
-                        <button
-                          type="button"
-                          className="bookmark-link"
-                          title={`${item.title}\n${item.url}`}
-                          onClick={() => openOne(item.url)}
-                        >
-                          {item.title}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-            )
-          })}
-        </div>
+          {groups.length > 0 ? (
+            <div className="bookmark-groups">
+              {groups.map((group, index) => {
+                const isOpen = Boolean(expanded[group.id])
+                const listId = `bookmark-list-${index}`
+                const canOpenAll = group.openAllUrls.length > 0
+                return (
+                  <div key={group.id} className="bookmark-group">
+                    <header className="bookmark-group-head">
+                      <button
+                        type="button"
+                        className="bookmark-group-toggle"
+                        aria-expanded={isOpen}
+                        aria-controls={listId}
+                        title={group.path}
+                        onClick={() => toggleGroup(group.id)}
+                      >
+                        <span className="bookmark-caret" aria-hidden>
+                          {isOpen ? '▾' : '▸'}
+                        </span>
+                        <span className="bookmark-group-name">{group.title}</span>
+                        <span className="side-count">{group.items.length}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="bookmark-open-all"
+                        disabled={!canOpenAll || openingGroupId === group.id}
+                        title={
+                          canOpenAll
+                            ? `Open ${group.openAllUrls.length} link${group.openAllUrls.length === 1 ? '' : 's'} in background tabs`
+                            : 'No openable links in this folder'
+                        }
+                        aria-label={`Open all bookmarks in ${group.title}`}
+                        onClick={() => void openAll(group)}
+                      >
+                        Open all
+                      </button>
+                    </header>
+
+                    {isOpen ? (
+                      <ul className="bookmark-list" id={listId}>
+                        {group.items.map((item) => (
+                          <li key={item.id}>
+                            <button
+                              type="button"
+                              className="bookmark-link"
+                              title={`${item.title}\n${item.url}`}
+                              onClick={() => openOne(item.url)}
+                            >
+                              {item.title}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
+                )
+              })}
+            </div>
+          ) : null}
+        </>
       )}
     </section>
   )
