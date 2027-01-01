@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-**[下载 Tempo 0.7.1 Chrome 安装包（.zip）](https://github.com/RayWu01/Tempo/raw/refs/heads/main/release/tempo-chrome-extension-0.7.1.zip)** · [查看安装步骤](#安装)
+**[下载 Tempo 0.8.0 Chrome 安装包（.zip）](https://github.com/RayWu01/Tempo/raw/refs/heads/main/release/tempo-chrome-extension-0.8.0.zip)** · [查看安装步骤](#安装)
 
 已打包，无需安装开发工具或自行构建。下载后解压，在 Chrome 开发者模式中加载该文件夹。GitHub 下载不会自动完成安装。
 
@@ -28,7 +28,7 @@ Tempo 想为这些时刻提供一个简单的落脚点。
 | --- | --- | --- |
 | 1 | 计时器 | 填写当前任务，开始计时，结束后保存这一段记录。 |
 | 2 | Todo 待办 | 记下要做的事，也可以从待办直接开始计时。 |
-| 3 | Later 稍后查看 | 保存想回头看的网页链接。 |
+| 3 | Later 稍后查看 | 保存想回头看的网页链接。0.8.0 在其下方新增只读的收藏夹分组（见[收藏夹](#收藏夹按本机书签分组显示)）。 |
 | 4 | Tabs 标签页 | 查找、切换和整理已经打开的标签页。 |
 | 5 | 今日记录 | 按颜色和时长查看时间分布，展开任务汇总查看每段记录，或进入 History。 |
 
@@ -59,6 +59,14 @@ Tempo 想为这些时刻提供一个简单的落脚点。
 
 先把它记下来，回来时有地方可找。
 
+## 收藏夹，按本机书签分组显示
+
+在 **Later** 下方新增的 **Bookmarks（收藏夹）** 会直接读取当前浏览器里已有的书签，并按文件夹分组展示。无需导入：书签栏和其他书签下的文件夹各自成组，嵌套子文件夹会拍平成带父路径的子组（如 `父文件夹 / 子文件夹`）；空文件夹不显示。浏览器里新增、改名、移动、调整顺序或删除书签后，列表会自动刷新。
+
+每个书签文件夹默认收起。点击文件夹名称（支持键盘操作）即可展开或收起；点击条目会在新标签页打开，点击 **Open all** 会将该组内去重后的有效链接逐个在后台标签页打开，不会抢走当前页面。标题过长会截断显示，保持左栏整洁。
+
+收藏夹在 Tempo 中只读：不会新增、修改、移动或删除浏览器书签。**Later** 保持原样且与收藏夹分开，仍然是最多 8 条的手动快捷链接。
+
 ## 看见一天是怎样度过的
 
 Tempo 用时间轴记录已经结束的任务。同一任务的不同时间段会汇总在一起，展开后可以查看每一段的起止时间和时长。
@@ -80,6 +88,7 @@ Tempo 用时间轴记录已经结束的任务。同一任务的不同时间段�
 - **自由计时**，随时开始，结束后保存。
 - **任务待办**，记录待办，也能从待办直接开始计时。
 - 想回头看的链接，可以保存在 **Later**。
+- **收藏夹**只读读取本机浏览器书签，按文件夹分组；可展开文件夹，或一次性在后台标签页打开整组链接。
 - **标签页整理**支持查找、切换和整理已打开的标签页。
 - 在**历史回看**中，按月、按天查看时间记录。
 - 名称和起止时间都可以修正；历史页还支持删除单条记录及撤销。撤销需在刷新或离开历史页前完成。
@@ -88,13 +97,17 @@ Tempo 用时间轴记录已经结束的任务。同一任务的不同时间段�
 
 ## 数据保存在本机
 
-使用 Tempo 无需注册账号。任务、待办和时间记录保存在当前 Chrome 配置文件的本地存储中，Tempo 不会将这些数据上传到服务器。
+使用 Tempo 无需注册账号。任务、待办和时间记录保存在当前浏览器配置文件的本地存储中，Tempo 不会将这些数据上传到服务器。
+
+Tempo 申请三个权限：`storage`（保存 Tempo 自身状态）、`tabs`（标签页面板）和 `bookmarks`（收藏夹面板的只读权限）。收藏夹每次打开页面时通过 `chrome.bookmarks.getTree()` 实时读取当前浏览器本机书签，**不会**复制进 Tempo 的 `AppState` 或 `chrome.storage.local`，也不会实际上传到服务器；Tempo 只读取书签，从不修改。
+
+不同浏览器配置各自管理自己的书签；Tempo 不在 Chrome 与 ego lite 之间同步书签或其他数据。
 
 目前不支持跨设备同步，也没有内置备份与恢复功能。卸载扩展或清除扩展数据可能导致记录丢失。
 
 ## 安装
 
-1. 下载 [Tempo 0.7.1 安装包](https://github.com/RayWu01/Tempo/raw/refs/heads/main/release/tempo-chrome-extension-0.7.1.zip)。
+1. 下载 [Tempo 0.8.0 安装包](https://github.com/RayWu01/Tempo/raw/refs/heads/main/release/tempo-chrome-extension-0.8.0.zip)。
 2. 解压到一个准备长期保留的文件夹。
 3. 在 Chrome 地址栏输入 `chrome://extensions/`。
 4. 打开右上角的「开发者模式」。
@@ -103,9 +116,30 @@ Tempo 用时间轴记录已经结束的任务。同一任务的不同时间段�
 
 ### 更新已有版本
 
-将新版本文件更新到原来的安装目录，再到扩展管理页点击 Tempo 的「重新加载」。
+将新版本文件更新到原来的安装目录，再到扩展管理页点击 Tempo 的「重新加载」。0.8.0 新增了只读的 `bookmarks` 权限，重新加载即会接受更新后的 manifest。
 
 保留现有安装，不要先卸载再安装，以免丢失记录。
+
+## 在 ego lite 中使用
+
+Tempo 只使用标准扩展 API（`chrome.bookmarks`、`chrome.tabs`、`chrome.storage.local`、`chrome.runtime`），因此在 Chromium 内核的 ego lite 中也可以加载使用。Chrome 与 ego lite 各自管理自己的书签与 Tempo 数据，彼此不同步。
+
+**已核实的依据（静态检查 / 本机文件检查，尚未做 GUI 实测）：**
+
+- 本机安装的 ego lite（框架版本 0.6.5.39 与 0.6.6.32）内置 Chromium 标准扩展子系统：MV3 manifest 校验、`chrome://extensions` 扩展页与「加载已解压的扩展程序」（`developerPrivate.loadUnpacked`）、`chrome.bookmarks` API（`getTree`、`onCreated`、`onRemoved`、`onChanged`、`onMoved`、`onChildrenReordered`、`onImportEnded`），以及 `chrome_url_overrides` 相关代码（`extension_url_overrides.cc` / `extension_url_overrides_registrar.cc`）。
+- ego lite 的配置目录（`~/Library/Application Support/Citro Labs/ego lite`）里已经安装了标准 MV3 扩展；其偏好设置中存在一条来自此前加载的解压版扩展的 `extensions.chrome_url_overrides.newtab` 有效记录，说明该浏览器版本支持加载解压版 MV3 扩展并注册新标签页覆盖。
+- **尚待 GUI 验证：** 本轮未启动或修改 ego lite 的用户资料、窗口或书签，请你在自己的 ego lite 中实际打开新标签页确认 Tempo 是否成功接管。
+
+**在 ego lite 中加载：**
+
+1. 将 Tempo 0.8.0 的 zip 解压到准备长期保留的文件夹。
+2. 在 ego lite 中打开扩展程序页（地址栏输入 `chrome://extensions`，或使用浏览器菜单里的扩展入口）。
+3. 打开「开发者模式」，点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的解压目录。
+4. 打开一个新标签页，确认是否由 Tempo 接管。
+
+**如果 ego lite 不允许 Tempo 接管新标签页：**
+
+将 Tempo 固定到工具栏并点击图标即可。Tempo 的工具栏点击逻辑（`chrome.action.onClicked`）会在普通标签页中打开同一个 Tempo 页面（`chrome-extension://…/index.html`），计时、Todo、Later、收藏夹、Tabs 和 History 都能正常使用。也可以把该页面设为书签或启动页。保留 ego lite 中的 Tempo 安装即可保存本地记录。
 
 ## 本地开发
 

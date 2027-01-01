@@ -41,6 +41,42 @@ function event() {
 const changes = event()
 const messages = event()
 const tabChanges = event()
+const bookmarkChanges = event()
+const bookmarkTree = [
+  {
+    id: '0',
+    title: '',
+    children: [
+      {
+        id: '1',
+        title: 'Bookmarks Bar',
+        children: [
+          {
+            id: '10',
+            title: 'Work',
+            children: [
+              { id: '100', title: 'Project notes', url: 'https://example.com/notes' },
+              { id: '101', title: 'Design reference', url: 'https://example.com/design' },
+            ],
+          },
+          {
+            id: '11',
+            title: 'Reading',
+            children: [
+              { id: '110', title: 'Weekend reading', url: 'https://example.org/reading' },
+              { id: '111', title: 'Deep dive into a very long bookmark title that should truncate cleanly', url: 'https://example.org/very/long/path' },
+            ],
+          },
+        ],
+      },
+      {
+        id: '2',
+        title: 'Other Bookmarks',
+        children: [],
+      },
+    ],
+  },
+]
 const read = (): AppState => {
   const raw = localStorage.getItem(KEY)
   if (raw) return JSON.parse(raw)
@@ -100,6 +136,15 @@ const mockChrome = {
   storage: { local: { get: async () => ({ [STORAGE_KEY]: read() }), set: async (value: Record<string, AppState>) => { if (value[STORAGE_KEY]) write(value[STORAGE_KEY]) } }, onChanged: changes },
   tabs: { query: async () => tabs, remove: async (ids: number | number[]) => { tabs = tabs.filter((tab) => !(Array.isArray(ids) ? ids : [ids]).includes(tab.id)); tabChanges.emit() }, create: async () => {}, onCreated: tabChanges, onRemoved: tabChanges, onUpdated: tabChanges, onActivated: tabChanges, onMoved: tabChanges },
   windows: { onFocusChanged: event() },
+  bookmarks: {
+    getTree: async () => bookmarkTree,
+    onCreated: bookmarkChanges,
+    onRemoved: bookmarkChanges,
+    onChanged: bookmarkChanges,
+    onMoved: bookmarkChanges,
+    onChildrenReordered: bookmarkChanges,
+    onImportEnded: bookmarkChanges,
+  },
   permissions: { request: async () => true },
 }
 Object.assign(window.chrome ?? ((window as unknown as { chrome: object }).chrome = {}), mockChrome)

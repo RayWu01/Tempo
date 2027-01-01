@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { SiteShortcut, TodoItem } from '../shared/types'
 import { IconTimer, IconTrash } from './icons'
+import { BookmarksPanel } from './BookmarksPanel'
 import { SiteShortcuts } from './SiteShortcuts'
 
 interface Props {
@@ -258,11 +259,14 @@ export function TodoPanel({
         </ul>
 
         {!showDone && (
-          <SiteShortcuts
-            shortcuts={shortcuts}
-            onUpsert={onUpsertShortcut}
-            onRemove={onRemoveShortcut}
-          />
+          <>
+            <SiteShortcuts
+              shortcuts={shortcuts}
+              onUpsert={onUpsertShortcut}
+              onRemove={onRemoveShortcut}
+            />
+            <BookmarksPanel onToast={onToast} />
+          </>
         )}
       </section>
     </aside>

@@ -3,8 +3,8 @@ import { defineManifest } from '@crxjs/vite-plugin'
 export default defineManifest(async () => ({
   manifest_version: 3,
   name: 'Tempo',
-  description: 'Local focus timer, task log, and daily timeline',
-  version: '0.7.1',
+  description: 'Local focus timer, task log, bookmark groups, and daily timeline',
+  version: '0.8.0',
   action: {
     default_title: 'Tempo',
   },
@@ -21,5 +21,5 @@ export default defineManifest(async () => ({
     service_worker: 'src/background.ts',
     type: 'module',
   },
-  permissions: ['storage', 'tabs'],
+  permissions: ['storage', 'tabs', 'bookmarks'],
 }))
