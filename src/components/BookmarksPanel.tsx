@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useBookmarks } from '../hooks/useBookmarks'
 import type { BookmarkGroup } from '../shared/bookmarks'
+import { IconFolder } from './icons'
 
 interface Props {
   onToast?: (message: string) => void
@@ -98,11 +99,14 @@ export function BookmarksPanel({ onToast }: Props) {
                         title={group.path}
                         onClick={() => toggleGroup(group.id)}
                       >
-                        <span className="bookmark-caret" aria-hidden>
-                          {isOpen ? '▾' : '▸'}
+                        <span className="bookmark-folder-icon" aria-hidden>
+                          <IconFolder />
                         </span>
                         <span className="bookmark-group-name">{group.title}</span>
                         <span className="side-count">{group.items.length}</span>
+                        <span className="bookmark-caret" aria-hidden>
+                          {isOpen ? '▾' : '▸'}
+                        </span>
                       </button>
                       <button
                         type="button"

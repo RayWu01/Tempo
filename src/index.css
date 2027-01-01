@@ -413,7 +413,7 @@ button {
 
 .bookmark-loose-list {
   list-style: none;
-  margin: 0 0 8px;
+  margin: 0 0 3px;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -421,9 +421,9 @@ button {
   min-width: 0;
 }
 
-.bookmark-loose-list:not(:last-child) {
-  padding-bottom: 7px;
-  border-bottom: 1px solid var(--faint);
+/* Loose links reserve the folder rows' icon column: one shared level. */
+.bookmark-loose-list .bookmark-link {
+  padding-left: 18px;
 }
 
 .bookmark-loose-list li {
@@ -453,7 +453,7 @@ button {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   border: none;
   background: transparent;
   border-radius: var(--radius);
@@ -467,11 +467,26 @@ button {
   color: var(--needle);
 }
 
+.bookmark-folder-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  color: var(--muted);
+}
+
+.bookmark-folder-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.bookmark-group-toggle:hover .bookmark-folder-icon {
+  color: var(--needle);
+}
+
 .bookmark-caret {
   flex-shrink: 0;
-  width: 10px;
+  width: 12px;
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
   line-height: 1;
   text-align: center;
 }
@@ -490,7 +505,8 @@ button {
 
 .bookmark-group-toggle .side-count {
   flex-shrink: 0;
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+  opacity: 0.85;
 }
 
 .bookmark-open-all {
@@ -498,9 +514,9 @@ button {
   border: none;
   background: transparent;
   border-radius: var(--radius);
-  padding: 4px;
+  padding: 3px 2px;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   white-space: nowrap;
 }
 
@@ -515,9 +531,8 @@ button {
 
 .bookmark-list {
   list-style: none;
-  margin: 0 0 6px 7px;
-  padding: 0 0 0 8px;
-  border-left: 1px solid var(--faint);
+  margin: 0 0 4px;
+  padding: 0 0 0 30px;
   display: flex;
   flex-direction: column;
   gap: 1px;
